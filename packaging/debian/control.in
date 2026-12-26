@@ -1,0 +1,19 @@
+Package: vert
+Version: @VERSION@
+Architecture: amd64
+Maintainer: conofor <cnfrapp@gmail.com>
+Installed-Size: @SIZE@
+Depends: libc6 (>= 2.35), libgcc-s1, libstdc++6 (>= 12)
+Recommends: libasound2 | libasound2t64, libegl1, libgl1, libpulse0, libwayland-client0, libwayland-egl1, libx11-6, libx11-xcb1, libxkbcommon-x11-0, libxkbcommon0, libxcb1, libxcursor1, libxi6, libxrender1
+Section: utils
+Priority: optional
+Homepage: https://github.com/conofor/vert
+Rules-Requires-Root: no
+Description: Offline translator with a desktop application and a command line
+ Vert translates between English and Russian on the computer itself: a word
+ is looked up in a dictionary made from Wiktionary (meanings, grammar,
+ transcription, examples) and a sentence is translated by a neural model.
+ Nothing is sent over the network. One binary is both the desktop
+ application, started without arguments, and the command-line tool. The
+ dictionary, the models and the voices come in language packs, which are
+ downloaded once with "vert lang add".

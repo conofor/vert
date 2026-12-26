@@ -1,0 +1,95 @@
+# Every push to the main branch and every pull request: format, lints and
+# tests on Linux, the same lints and a build for the Windows target, and that
+# Windows program started on Windows.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Format, lints and tests
+    # The image the release is built on too, so that the checks run there.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lints
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Lints of the screenshot example
+        run: cargo clippy -p vert-gui --all-targets --features dev --locked -- -D warnings
+      - name: Tests
+        run: cargo test --workspace --locked
+
+  windows:
+    name: Lints and a build of the Windows target
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: clippy
+          targets: x86_64-pc-windows-gnullvm
+      - uses: Swatinem/rust-cache@v2
+      - name: Zig
+        id: zig
+        run: echo "path=$(tools/windows/zig.sh "$RUNNER_TEMP")" >> "$GITHUB_OUTPUT"
+      - name: Lints
+        run: |
+          set -eu
+          export ZIG="${{ steps.zig.outputs.path }}"
+          . tools/windows/env.sh
+          cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnullvm --locked -- -D warnings
+      - name: Build
+        # With the address of the catalog, as the release has it.
+        env:
+          VERT_CATALOG_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/packs-v1/index.json
+        run: |
+          set -eu
+          export ZIG="${{ steps.zig.outputs.path }}"
+          . tools/windows/env.sh
+          cargo build --locked --target x86_64-pc-windows-gnullvm -p vert
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-program
+          path: target/x86_64-pc-windows-gnullvm/debug/vert.exe
+          if-no-files-found: error
+
+  windows-run:
+    name: Start the Windows program on Windows
+    needs: windows
+    runs-on: windows-2022
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-program
+      - name: It starts and answers
+        # A window program has no console of its own: this goes through the
+        # code path that attaches the one of the terminal and switches it to
+        # UTF-8, which is what a user in cmd or PowerShell sees.
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          $vert = (Get-ChildItem -Recurse -Filter vert.exe | Select-Object -First 1).FullName
+          $seen = (& $vert --version | Out-String).Trim()
+          if ($seen -notmatch '^vert \d+\.\d+\.\d+$') { throw "the program says '$seen'" }
+          $help = & $vert --help | Out-String
+          if (-not $help.Contains('lang add')) { throw "the help does not tell of lang add" }
+          & $vert --version
+          & $vert lang list | Out-String
+          & $vert audio | Out-String

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# `zig rc` as the resource compiler of vert.exe, called the way Microsoft's
+# rc.exe is (see crates/vert/build.rs); see cc, next to this file.
+set -eu
+exec "$ZIG" rc /:target x86_64 "$@"

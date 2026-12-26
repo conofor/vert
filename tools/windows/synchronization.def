@@ -1,0 +1,9 @@
+; synchronization.dll, which Windows 8 and newer have: the three functions
+; Rust's standard library waits on. Rust asks for the import library of the
+; DLL; the C run time that comes with Zig has none, so cc makes it from this
+; file (`zig dlltool`).
+LIBRARY synchronization.dll
+EXPORTS
+WaitOnAddress
+WakeByAddressAll
+WakeByAddressSingle

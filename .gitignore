@@ -1,0 +1,14 @@
+# The build directory
+/target/
+
+# Built packs are published as assets of a release; only the catalog is kept.
+/dist/*.zip
+
+# The data directory of a development copy: installed packs, settings, history.
+/vert-data/
+
+# Output of tools/bench.sh
+/bench/
+
+# Temporary files of the development scripts
+/.tmp/

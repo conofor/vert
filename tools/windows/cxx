@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# `zig c++` for the Rust target x86_64-pc-windows-gnu: the build scripts call
+# it with the name Rust gives the target, and Zig names it differently.
+# See cc, next to this file.
+set -eu
+args=()
+for arg in "$@"; do
+	case "$arg" in
+	--target=x86_64-pc-windows-gnu) arg=--target=x86_64-windows-gnu ;;
+	# A module definition file (the exports of a cdylib) is an input of the
+	# linker, not an option: rustc hands it over as one, zig does not know it.
+	-Wl,*.def) arg=${arg#-Wl,} ;;
+	esac
+	args+=("$arg")
+done
+exec "$ZIG" c++ -target x86_64-windows-gnu "${args[@]}"

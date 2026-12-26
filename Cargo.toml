@@ -1,0 +1,60 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.100"
+
+[workspace.dependencies]
+vert-core = { path = "crates/vert-core" }
+vert-pack = { path = "crates/vert-pack" }
+vert-cli = { path = "crates/vert-cli" }
+vert-gui = { path = "crates/vert-gui" }
+
+clap = { version = "4", features = ["derive", "wrap_help"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+unicode-normalization = "0.1"
+memmap2 = "0.9"
+fst = "0.4"
+postcard = { version = "1", features = ["alloc"] }
+# `zip` only offers the pure-Rust deflate together with its zopfli encoder; the
+# other deflate features need a C library.
+zip = { version = "2", default-features = false, features = ["deflate"] }
+sha2 = "0.10"
+
+fxtranslate = "0.5"
+# ONNX Runtime is opened with `dlopen` at first use (see `vert_core::tts::onnx`),
+# so only its type definitions are needed and dictionary-only runs never touch it.
+ort-sys = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "disable-linking"] }
+libloading = "0.8"
+
+hound = "3"
+
+# Cloud providers; rustls for TLS, nothing native.
+ureq = { version = "2", default-features = false, features = ["tls", "json"] }
+
+# Only what the window uses: OpenGL (glow), X11 and Wayland, and the system
+# clipboard. egui's own bundled fonts (1.4 MB that this interface never
+# shows) are left out: the window brings Inter and DejaVu Sans itself.
+eframe = { version = "0.38", default-features = false, features = ["glow", "wayland", "x11", "clipboard"] }
+egui = "0.38"
+
+# Small, fast release binary.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Examples and tools used for measurements should behave like the release binary.
+[profile.release-debug]
+inherits = "dev"
+opt-level = 3
+lto = "thin"

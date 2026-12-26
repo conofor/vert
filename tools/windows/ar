@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# `zig ar` for the archives the build scripts make; see cc, next to this file.
+set -eu
+exec "$ZIG" ar "$@"

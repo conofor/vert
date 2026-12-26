@@ -1,0 +1,91 @@
+.TH VERT 1 "" "Vert" "User Commands"
+.SH NAME
+vert \- offline translator: a desktop application and a command-line tool
+.SH SYNOPSIS
+.B vert
+[\fIOPTIONS\fR] [\fITEXT\fR]
+.br
+.B vert
+\fICOMMAND\fR [\fIARGUMENTS\fR]
+.SH DESCRIPTION
+Vert translates between English and Russian on the computer itself. A word is
+looked up in a dictionary made from Wiktionary (meanings, grammar,
+transcription, examples); a sentence is translated by a neural model. Nothing
+is sent over the network. One binary is both the desktop application, started
+without arguments, and the command-line tool.
+.PP
+The dictionary, the models and the voices come in language packs, which are
+downloaded once: \fBvert lang add en\-ru\fR.
+.SH OPTIONS
+.TP
+.BI \-t " LANG" ", " \-\-to " LANG"
+The language to translate into.
+.TP
+.BI \-f " LANG" ", " \-\-from " LANG"
+The language of the text; found automatically when not given.
+.TP
+.BR \-\-speak
+Speak the result; with
+.BI \-\-wav " FILE"
+write it to a file instead.
+.TP
+.BR \-j ", " \-\-json
+Print the result as JSON.
+.TP
+.BR \-v ", " \-\-verbose
+Also show what the dictionary has for the words.
+.TP
+.BR \-\-stats
+Print timings and memory use to standard error.
+.TP
+.BI \-\-cloud " PROVIDER"
+Translate with DeepL or an OpenAI-compatible service instead, with the key
+from the environment; the text leaves the computer then.
+.SH COMMANDS
+.TP
+.BI "vert dict " WORD " " \-t " LANG"
+The dictionary entry of a word.
+.TP
+.B "vert lang list"
+The installed packs.
+.TP
+.BI "vert lang add " ID
+Download and install a pack, e.g. \fBen\-ru\fR.
+.TP
+.BI "vert lang remove " ID
+Remove a pack.
+.TP
+.B "vert lang info"
+Where the packs are and which voices speak a language.
+.TP
+.B "vert config set " KEY " " VALUE
+Change a setting, e.g. \fBvert config set ui_lang ru\fR.
+.TP
+.B "vert audio"
+Say how this computer plays sound; \fBvert audio \-\-test\fR plays a chime.
+.TP
+.B "vert gui"
+Start the desktop application.
+.SH ENVIRONMENT
+.TP
+.B VERT_DATA_DIR
+Where the packs, the settings and the history live; by default
+.I vert-data/
+next to the binary when that directory exists, else the data directory of the user.
+.TP
+.B VERT_CATALOG
+The catalog to download packs from, instead of the setting and the built-in address.
+.TP
+.B DEEPL_API_KEY ", " OPENAI_API_KEY
+The keys of the cloud services.
+.PP
+The README of the project lists the rest.
+.SH FILES
+.TP
+.I config.json
+The settings, in the data directory.
+.TP
+.I history.jsonl
+The last translations, in the data directory.
+.SH SEE ALSO
+The README of the project: https://github.com/conofor/vert

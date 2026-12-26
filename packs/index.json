@@ -1,0 +1,263 @@
+{
+  "format": 1,
+  "updated": "2026-12-26",
+  "packs": [
+    {
+      "id": "en-ru",
+      "version": "1.0.0",
+      "kind": "languages",
+      "languages": [
+        "en",
+        "ru"
+      ],
+      "description": "English and Russian: word dictionary and sentence translation",
+      "sources": [
+        {
+          "name": "English and Russian Wiktionary via kaikki.org",
+          "url": "https://kaikki.org/dictionary/English/",
+          "license": "CC-BY-SA-4.0",
+          "date": "2026-12-23"
+        },
+        {
+          "name": "Mozilla Firefox Translations models, tier base-memory",
+          "url": "https://github.com/mozilla/firefox-translations-models",
+          "license": "MPL-2.0",
+          "date": "2026-12-23"
+        }
+      ],
+      "components": [
+        {
+          "type": "dictionary",
+          "from": "en",
+          "to": "ru",
+          "dir": "dict/en-ru"
+        },
+        {
+          "type": "translation",
+          "from": "en",
+          "to": "ru",
+          "dir": "mt/en-ru",
+          "tier": "base-memory"
+        },
+        {
+          "type": "translation",
+          "from": "ru",
+          "to": "en",
+          "dir": "mt/ru-en",
+          "tier": "base-memory"
+        }
+      ],
+      "url": "https://github.com/conofor/vert/releases/download/packs-v1/en-ru-1.0.0.zip",
+      "size": 67662520,
+      "sha256": "be8454d6de13d618e65365305ca9c29b6202ca5660547df0fbb491b1572ed30d"
+    },
+    {
+      "id": "tts-runtime-linux-x86_64",
+      "version": "1.0.0",
+      "kind": "data",
+      "description": "Speech runtime for linux-x86_64: ONNX Runtime, espeak-ng and the phonemiser data",
+      "sources": [
+        {
+          "name": "ONNX Runtime",
+          "url": "https://github.com/microsoft/onnxruntime",
+          "license": "MIT",
+          "date": "2026-12-23"
+        },
+        {
+          "name": "espeak-ng 1.52.0",
+          "url": "https://github.com/espeak-ng/espeak-ng",
+          "license": "GPL-3.0",
+          "date": "2026-12-23"
+        },
+        {
+          "name": "libsonic",
+          "url": "https://github.com/waywardgeek/sonic",
+          "license": "Apache-2.0",
+          "date": "2026-12-23"
+        }
+      ],
+      "components": [
+        {
+          "type": "data",
+          "name": "onnxruntime",
+          "dir": "onnxruntime"
+        },
+        {
+          "type": "data",
+          "name": "espeak-ng",
+          "dir": "espeak-ng"
+        }
+      ],
+      "url": "https://github.com/conofor/vert/releases/download/packs-v1/tts-runtime-linux-x86_64-1.0.0.zip",
+      "size": 20536519,
+      "sha256": "7d2a5c9cd42f68b369ff22ec99233ffdcd16f6a76cc267082863321444d6239c"
+    },
+    {
+      "id": "tts-runtime-windows-x86_64",
+      "version": "1.0.0",
+      "kind": "data",
+      "description": "Speech runtime for windows-x86_64: ONNX Runtime, espeak-ng and the phonemiser data",
+      "sources": [
+        {
+          "name": "ONNX Runtime",
+          "url": "https://github.com/microsoft/onnxruntime",
+          "license": "MIT",
+          "date": "2026-12-26"
+        },
+        {
+          "name": "espeak-ng 1.52.0",
+          "url": "https://github.com/espeak-ng/espeak-ng",
+          "license": "GPL-3.0",
+          "date": "2026-12-26"
+        },
+        {
+          "name": "libsonic",
+          "url": "https://github.com/waywardgeek/sonic",
+          "license": "Apache-2.0",
+          "date": "2026-12-26"
+        },
+        {
+          "name": "Microsoft Visual C++ 2022 Redistributable (x64)",
+          "url": "https://aka.ms/vs/17/release/vc_redist.x64",
+          "license": "Microsoft Visual C++ Redistributable licence",
+          "date": "2026-12-26"
+        }
+      ],
+      "components": [
+        {
+          "type": "data",
+          "name": "onnxruntime",
+          "dir": "onnxruntime"
+        },
+        {
+          "type": "data",
+          "name": "espeak-ng",
+          "dir": "espeak-ng"
+        }
+      ],
+      "url": "https://github.com/conofor/vert/releases/download/packs-v1/tts-runtime-windows-x86_64-1.0.0.zip",
+      "size": 16140280,
+      "sha256": "3a137a291981fd10b031596eda167c7b5e0028894f019d2cfe523437b1d2de35"
+    },
+    {
+      "id": "voice-en-kristin",
+      "version": "1.0.0",
+      "kind": "voice",
+      "languages": [
+        "en"
+      ],
+      "description": "English voice `kristin` (medium quality)",
+      "sources": [
+        {
+          "name": "Piper voice en_US-kristin-medium",
+          "url": "https://huggingface.co/rhasspy/piper-voices",
+          "license": "Public-Domain",
+          "date": "2026-12-23"
+        }
+      ],
+      "components": [
+        {
+          "type": "voice",
+          "language": "en",
+          "dir": "voice"
+        }
+      ],
+      "requires": [
+        "tts-runtime"
+      ],
+      "url": "https://github.com/conofor/vert/releases/download/packs-v1/voice-en-kristin-1.0.0.zip",
+      "size": 58462672,
+      "sha256": "2af6f1fc00ce9f8d6d46c2c9caa7cea2b088b9e6fc0cb28afb4ebe3c040e9af1"
+    },
+    {
+      "id": "voice-en-norman",
+      "version": "1.0.0",
+      "kind": "voice",
+      "languages": [
+        "en"
+      ],
+      "description": "English voice `norman` (medium quality)",
+      "sources": [
+        {
+          "name": "Piper voice en_US-norman-medium",
+          "url": "https://huggingface.co/rhasspy/piper-voices",
+          "license": "Public-Domain",
+          "date": "2026-12-23"
+        }
+      ],
+      "components": [
+        {
+          "type": "voice",
+          "language": "en",
+          "dir": "voice"
+        }
+      ],
+      "requires": [
+        "tts-runtime"
+      ],
+      "url": "https://github.com/conofor/vert/releases/download/packs-v1/voice-en-norman-1.0.0.zip",
+      "size": 58430754,
+      "sha256": "e0ca16166d92ab620d6b90449500a42a17006bdc34319883c35dcb707129c835"
+    },
+    {
+      "id": "voice-ru-denis",
+      "version": "1.0.0",
+      "kind": "voice",
+      "languages": [
+        "ru"
+      ],
+      "description": "Russian voice `denis` (medium quality)",
+      "sources": [
+        {
+          "name": "Piper voice ru_RU-denis-medium",
+          "url": "https://huggingface.co/rhasspy/piper-voices",
+          "license": "CC0-1.0",
+          "date": "2026-12-23"
+        }
+      ],
+      "components": [
+        {
+          "type": "voice",
+          "language": "ru",
+          "dir": "voice"
+        }
+      ],
+      "requires": [
+        "tts-runtime"
+      ],
+      "url": "https://github.com/conofor/vert/releases/download/packs-v1/voice-ru-denis-1.0.0.zip",
+      "size": 58274823,
+      "sha256": "00cc20e4ca7ab2162a9b621830fe7d6bd8db0ee2d4cac47820f0970a5453638c"
+    },
+    {
+      "id": "voice-ru-natasha",
+      "version": "1.0.0",
+      "kind": "voice",
+      "languages": [
+        "ru"
+      ],
+      "description": "Russian voice `natasha` (medium quality)",
+      "sources": [
+        {
+          "name": "Piper voice ru_RU-natasha-medium",
+          "url": "https://huggingface.co/rhasspy/piper-voices",
+          "license": "CC-BY-4.0",
+          "date": "2026-12-23"
+        }
+      ],
+      "components": [
+        {
+          "type": "voice",
+          "language": "ru",
+          "dir": "voice"
+        }
+      ],
+      "requires": [
+        "tts-runtime"
+      ],
+      "url": "https://github.com/conofor/vert/releases/download/packs-v1/voice-ru-natasha-1.0.0.zip",
+      "size": 58331820,
+      "sha256": "537cbaedc7c984b55492405ec346cfe9ad4010e27f7b4f64388aafdbce3683e1"
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+# A tag `v<version>` builds the program for Linux and for Windows, tries the
+# Windows one on a machine with Windows, and publishes the three of them with
+# the catalog of the language packs. The packs themselves are published once,
+# in the release named in PACKS_TAG; packs/README.md says how.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  # The release that holds the language packs and their catalog. Its address is
+  # compiled into the binaries as the place `vert lang add` reads the catalog from.
+  PACKS_TAG: packs-v1
+  WINDOWS_TARGET: x86_64-pc-windows-gnullvm
+
+jobs:
+  version:
+    name: The tag names the version of Cargo.toml
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read
+        id: read
+        run: |
+          set -eu
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          if [ "$version" != "${GITHUB_REF_NAME#v}" ]; then
+            echo "The tag is $GITHUB_REF_NAME, but Cargo.toml says $version." >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  linux:
+    name: Linux program
+    needs: version
+    # The oldest image GitHub still offers: the binary then runs on every
+    # distribution with glibc 2.35 or newer.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.1
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests
+        run: cargo test --workspace --locked
+      - name: Build
+        run: cargo build --release --locked -p vert
+        env:
+          VERT_CATALOG_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/${{ env.PACKS_TAG }}/index.json
+      - name: Package
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -eu
+          name=vert-$VERSION-linux-x86_64
+          mkdir -p "$name/icons" out
+          cp target/release/vert "$name/"
+          cp packaging/linux/install.sh packaging/linux/vert.desktop packaging/linux/vert.1 "$name/"
+          cp -r packaging/linux/icons/. "$name/icons/"
+          cp README.md LICENSE-MIT LICENSE-APACHE "$name/"
+          tar -czf out/vert-linux-x86_64.tar.gz "$name"
+          packaging/debian/make.sh target/release/vert out
+          ls -la out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: out/
+          if-no-files-found: error
+
+  windows:
+    name: Windows program
+    needs: version
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          targets: x86_64-pc-windows-gnullvm
+      - uses: Swatinem/rust-cache@v2
+      - name: Zig
+        id: zig
+        run: echo "path=$(tools/windows/zig.sh "$RUNNER_TEMP")" >> "$GITHUB_OUTPUT"
+      - name: Build
+        env:
+          ZIG: ${{ steps.zig.outputs.path }}
+          VERT_CATALOG_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/${{ env.PACKS_TAG }}/index.json
+        run: |
+          set -eu
+          . tools/windows/env.sh
+          cargo build --release --locked --target x86_64-pc-windows-gnullvm -p vert
+      - name: Package
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -eu
+          name=vert-$VERSION-windows-x86_64
+          mkdir -p "$name" out
+          cp target/x86_64-pc-windows-gnullvm/release/vert.exe "$name/"
+          cp README.md LICENSE-MIT LICENSE-APACHE "$name/"
+          (cd "$name/.." && zip -q -r "$GITHUB_WORKSPACE/out/vert-windows-x86_64.zip" "$name")
+          ls -la out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: out/
+          if-no-files-found: error
+
+  windows-check:
+    name: Start the Windows program on Windows
+    needs: [version, windows]
+    runs-on: windows-2022
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: dist
+      - name: It starts and answers
+        # A window program has no console of its own: this goes through the
+        # code path that attaches the one of the terminal and switches it to
+        # UTF-8, which is what a user in cmd or PowerShell sees.
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          Expand-Archive -Path dist/vert-windows-x86_64.zip -DestinationPath dist
+          $vert = (Get-ChildItem dist -Recurse -Filter vert.exe | Select-Object -First 1).FullName
+          "the program: $vert"
+          $seen = (& $vert --version | Out-String).Trim()
+          if ($seen -ne "vert $env:VERSION") { throw "the program says '$seen'" }
+          $help = & $vert --help | Out-String
+          if (-not $help.Contains('lang add')) { throw "the help does not tell of lang add" }
+          & $vert lang list | Out-String
+          & $vert audio | Out-String
+          "it starts, and answers in UTF-8"
+      # The two that follow are tried and reported, but do not hold the release
+      # back: the runner has no GPU worth speaking of for the window, and the
+      # packs are in their release only after it was filled once by hand.
+      - name: The window opens
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          $vert = (Get-ChildItem dist -Recurse -Filter vert.exe | Select-Object -First 1).FullName
+          $window = Start-Process -FilePath $vert -PassThru
+          try {
+            $ready = $window.WaitForInputIdle(20000)
+            Start-Sleep -Seconds 3
+            "ready: $ready; still open after 3 s: $(-not $window.HasExited)"
+            if ($window.HasExited) {
+              "it closed at once with $($window.ExitCode)"
+            } elseif ($ready) {
+              $window.CloseMainWindow() | Out-Null
+              "closed by its close button: $($window.WaitForExit(10000))"
+            }
+          } finally {
+            if (-not $window.HasExited) { $window.Kill() }
+          }
+      - name: It translates and speaks, with the language packs of the repository
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          $vert = (Get-ChildItem dist -Recurse -Filter vert.exe | Select-Object -First 1).FullName
+          & $vert lang add en-ru | Out-String
+          # The dictionary has `кот` as tomcat; the check wants a plain word.
+          $cat = (& $vert кошка -t en | Out-String).Trim()
+          if ($cat -ne 'cat') { throw "кошка gave '$cat'" }
+          "кошка → $cat"
+          $sentence = (& $vert 'Hello, how are you?' -t ru | Out-String).Trim()
+          "Hello, how are you? → $sentence"
+          if ($sentence.Length -lt 5) { throw 'the sentence was not translated' }
+          & $vert lang add voice-en-kristin | Out-String
+          # Into English, which the voice that was just installed speaks.
+          & $vert 'Доброе утро' -t en --speak --wav hello.wav | Out-String
+          $size = (Get-Item hello.wav).Length
+          if ($size -lt 1000) { throw "hello.wav is $size bytes" }
+          "the voice wrote hello.wav, $size bytes"
+
+  publish:
+    name: Publish
+    needs: [linux, windows, windows-check]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: out
+          merge-multiple: true
+      - name: Checksums and catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          (cd out && sha256sum vert-*_amd64.deb vert-linux-x86_64.tar.gz vert-windows-x86_64.zip > SHA256SUMS)
+          python3 -I tools/release_catalog.py packs/index.json \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$PACKS_TAG" > out/index.json
+          cat out/SHA256SUMS
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" out/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "Vert $GITHUB_REF_NAME" \
+              --generate-notes --latest out/*
+          fi
+          # The catalog lives with the packs, which is where the application looks
+          # for it. The release for the packs is made here the first time; the
+          # archives themselves are put into it once, see packs/README.md.
+          if ! gh release view "$PACKS_TAG" >/dev/null 2>&1; then
+            gh release create "$PACKS_TAG" --title "Language packs" --prerelease --notes \
+              "The dictionaries, the translation models and the voices that Vert downloads with \`vert lang add\`. Nothing here is installed by hand."
+          fi
+          gh release upload "$PACKS_TAG" out/index.json --clobber

@@ -1,0 +1,6 @@
+# Text files keep the line endings they were written with, on every system.
+* text=auto eol=lf
+*.png binary
+*.ttf binary
+*.zip binary
+*.ico binary

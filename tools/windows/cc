@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# `zig cc` as the compiler and the linker of the Rust target
+# x86_64-pc-windows-gnullvm, which is what the `cc` crate of a build script
+# and the linker step call. Rust names the target differently, asks for a C
+# run time that is not the one Zig brings, hands libraries to the linker in
+# ways Zig does not read, and names a DLL Zig has no import library for; the
+# differences are evened out here. `zig c++` is cxx, next to this file.
+#
+# Set up by env.sh, never typed by hand.
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+
+# The import library of synchronization.dll, which Rust asks for and the C run
+# time of Zig does not have: made once from synchronization.def and kept.
+imports=${VERT_WINDOWS_IMPORTS:-${XDG_CACHE_HOME:-$HOME/.cache}/vert-windows-imports}
+if [ ! -f "$imports/synchronization.lib" ]; then
+	mkdir -p "$imports"
+	"$ZIG" dlltool -m i386:x86-64 -D synchronization.dll -d "$here/synchronization.def" \
+		-l "$imports/synchronization.lib"
+fi
+
+# The directories the libraries are looked up in (-L), in order.
+search=()
+previous=
+for arg in "$@"; do
+	case "$previous" in
+	-L) search+=("${arg#native=}") ;;
+	esac
+	previous=$arg
+done
+
+# A library by name (`-lname`): a static library of a -L directory is given to
+# the linker as the file it is, since Zig only looks for DLLs there.
+library() {
+	local name=$1 dir candidate
+	for dir in "${search[@]+"${search[@]}"}"; do
+		for candidate in "lib$name.a" "$name.a" "lib$name.dll.a" "$name.lib" "lib$name.lib"; do
+			if [ -f "$dir/$candidate" ]; then
+				printf '%s\n' "$dir/$candidate"
+				return
+			fi
+		done
+	done
+	printf -- '-l%s\n' "$name"
+}
+
+args=()
+for arg in "$@"; do
+	case "$arg" in
+	--target=x86_64-pc-windows-gnullvm | --target=x86_64-pc-windows-gnu)
+		arg=--target=x86_64-windows-gnu
+		;;
+	# A module definition file (the exports of a cdylib) is an input of the
+	# linker, not an option: rustc hands it over as one, Zig does not know it.
+	-Wl,*.def) arg=${arg#-Wl,} ;;
+	# Rust says "no C run time" and then names what it wants of one, the run
+	# time of GCC (msvcrt, libgcc): the run time of Zig is the Universal C run
+	# time of Windows, and it has to be linked for the entry point and the
+	# import libraries.
+	-nolibc | -nodefaultlibs | -lmsvcrt | -static-libgcc) continue ;;
+	# The unwinder of LLVM, which Rust's panics need, is `unwind` to Zig.
+	--unwindlib=libunwind) arg=-lunwind ;;
+	# A library Zig does not know goes in as the file it is.
+	-lsynchronization) arg=$imports/synchronization.lib ;;
+	-l?*) arg=$(library "${arg#-l}") ;;
+	esac
+	args+=("$arg")
+done
+
+exec "$ZIG" cc -target x86_64-windows-gnu "${args[@]}"

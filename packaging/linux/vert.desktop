@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Vert
+GenericName=Translator
+Comment=Translate words and sentences offline, and hear them spoken
+Exec=vert
+Icon=vert
+Terminal=false
+Categories=Education;Languages;Translation;
+Keywords=translator;dictionary;offline;translation;переводчик;словарь;офлайн;
+StartupWMClass=vert
+Name[ru]=Vert
+GenericName[ru]=Переводчик
+Comment[ru]=Перевод слов и предложений без интернета, с озвучкой

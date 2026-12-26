@@ -1,0 +1,19 @@
+[package]
+name = "vert-packer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Builds Vert language packs from downloaded sources"
+publish = false
+
+[dependencies]
+vert-core = { workspace = true, default-features = false }
+vert-pack = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[[bin]]
+name = "vert-packer"
+path = "src/main.rs"

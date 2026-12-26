@@ -1,0 +1,13 @@
+[package]
+name = "vert-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Vert command-line interface"
+
+[dependencies]
+vert-core = { workspace = true }
+vert-pack = { workspace = true }
+clap = { workspace = true }
+serde_json = { workspace = true }

@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: vert
+Source: https://github.com/conofor/vert
+
+Files: *
+Copyright: 2026 Vert contributors
+License: MIT OR Apache-2.0
+Comment: The two licences follow; either may be used.
+License: MIT

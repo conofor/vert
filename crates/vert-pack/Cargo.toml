@@ -1,0 +1,15 @@
+[package]
+name = "vert-pack"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Vert language pack format: manifest, reading, verification and installation"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+zip = { workspace = true }
+sha2 = { workspace = true }
+ureq = { workspace = true }

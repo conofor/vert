@@ -1,0 +1,19 @@
+[package]
+name = "vert"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Vert translator: a single binary that is a CLI with arguments and a GUI without"
+publish = false
+
+[features]
+default = ["gui"]
+gui = ["dep:vert-gui"]
+
+[dependencies]
+vert-cli = { workspace = true }
+vert-gui = { workspace = true, optional = true }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
