@@ -207,7 +207,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          (cd out && sha256sum vert-*_amd64.deb vert-linux-x86_64.tar.gz vert-windows-x86_64.zip > SHA256SUMS)
+          (cd out && sha256sum vert_*_amd64.deb vert-linux-x86_64.tar.gz vert-windows-x86_64.zip > SHA256SUMS)
           python3 -I tools/release_catalog.py packs/index.json \
             "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$PACKS_TAG" > out/index.json
           cat out/SHA256SUMS
