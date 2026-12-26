@@ -93,6 +93,8 @@ jobs:
           & $vert --version
           & $vert lang list | Out-String
           $audio = & $vert audio 2>&1 | Out-String
+          $audioCode = $LASTEXITCODE
+          $global:LASTEXITCODE = 0
           $audio
-          if ($LASTEXITCODE -notin 0, 4) { throw "vert audio exited with $LASTEXITCODE" }
+          if ($audioCode -notin 0, 4) { throw "vert audio exited with $audioCode" }
           if ($audio -notmatch 'audio output') { throw "vert audio did not answer" }
