@@ -137,7 +137,10 @@ jobs:
           $help = & $vert --help | Out-String
           if (-not $help.Contains('lang add')) { throw "the help does not tell of lang add" }
           & $vert lang list | Out-String
-          & $vert audio | Out-String
+          $audio = & $vert audio 2>&1 | Out-String
+          $audio
+          if ($LASTEXITCODE -notin 0, 4) { throw "vert audio exited with $LASTEXITCODE" }
+          if ($audio -notmatch 'audio output') { throw "vert audio did not answer" }
           "it starts, and answers in UTF-8"
       # The two that follow are tried and reported, but do not hold the release
       # back: the runner has no GPU worth speaking of for the window, and the

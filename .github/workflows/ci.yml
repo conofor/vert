@@ -92,4 +92,7 @@ jobs:
           if (-not $help.Contains('lang add')) { throw "the help does not tell of lang add" }
           & $vert --version
           & $vert lang list | Out-String
-          & $vert audio | Out-String
+          $audio = & $vert audio 2>&1 | Out-String
+          $audio
+          if ($LASTEXITCODE -notin 0, 4) { throw "vert audio exited with $LASTEXITCODE" }
+          if ($audio -notmatch 'audio output') { throw "vert audio did not answer" }
