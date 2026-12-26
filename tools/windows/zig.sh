@@ -23,4 +23,4 @@ if [ ! -x "$dir/zig/zig" ]; then
 	mv "$dir/zig-x86_64-linux-$version" "$dir/zig"
 	rm "$dir/$archive"
 fi
-echo "$dir/zig"
+echo "$dir/zig/zig"
